@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>趣味猜字词 - 儿童语文小闯关！</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        kuaile: ['ZCOOL KuaiLe', 'cursive', 'sans-serif'],
+                        noto: ['Noto Sans SC', 'sans-serif'],
+                    },
+                    colors: {
+                        skyBlue: '#38bdf8',
+                        warmYellow: '#fbbf24',
+                        softPink: '#f472b6',
+                        freshGreen: '#4ade80',
+                        funPurple: '#a78bfa',
+                    },
+                    boxShadow: {
+                        'fun': '0 8px 0px 0px rgba(0, 0, 0, 0.15)',
+                        'fun-sm': '0 4px 0px 0px rgba(0, 0, 0, 0.12)',
+                        'fun-lg': '0 12px 0px 0px rgba(0, 0, 0, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .font-kids {
+            font-family: 'ZCOOL KuaiLe', 'Noto Sans SC', cursive, sans-serif;
+        }
+        .bounce-hover:hover {
+            transform: translateY(-4px);
+        }
+        .pop-click:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0px 0px rgba(0, 0, 0, 0.15) !important;
+        }
+        @keyframes pulse-light {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .pulse-btn {
+            animation: pulse-light 2s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-amber-100 via-sky-100 to-purple-100 min-h-screen text-slate-800 flex flex-col justify-between p-3 md:p-6 antialiased">
+
+    <header class="max-w-4xl w-full mx-auto flex items-center justify-between bg-white/80 backdrop-blur-md rounded-3xl p-4 shadow-fun border-4 border-white mb-4">
+        <div class="flex items-center space-x-3 cursor-pointer" onclick="showScreen('category-screen')">
+            <span class="text-3xl md:text-4xl animate-bounce">💡</span>
+            <div>
+                <h1 class="text-2xl md:text-3xl font-bold tracking-wide text-amber-500 leading-none font-kids">趣味猜字词</h1>
+                <p class="text-xs md:text-sm font-bold text-slate-500">一至三年级儿童语文小闯关</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-2">
+            <!-- Sound Toggle -->
+            <button id="sound-btn" onclick="toggleSound()" class="bg-amber-100 hover:bg-amber-200 text-amber-700 p-2 md:p-3 rounded-2xl shadow-fun-sm border-2 border-amber-300 transition-all font-bold flex items-center text-sm md:text-base">
+                <span id="sound-icon">🔊</span>
+            </button>
+            <!-- AI Generator Button -->
+            <button onclick="openAiModal()" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold px-3 py-2 md:px-4 md:py-2.5 rounded-2xl shadow-fun-sm border-2 border-white transition-all text-xs md:text-sm flex items-center space-x-1.5 pulse-btn font-kids">
+                <span>✨</span>
+                <span class="hidden sm:inline">AI 魔法出题</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTAINER -->
+    <main class="max-w-4xl w-full mx-auto flex-grow flex flex-col justify-center my-2">
+
+        <section id="category-screen" class="space-y-6">
+            <div class="text-center bg-white/90 rounded-3xl p-6 shadow-fun border-4 border-white">
+                <h2 class="text-2xl md:text-4xl font-bold text-sky-600 mb-2 font-kids">请选择喜欢的关卡主题！🎈</h2>
+                <p class="text-slate-600 font-bold text-sm md:text-base">认真读一读提示，从同类词语里选出最精准的正确答案吧！</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                <!-- 生物 (Living Things) -->
+                <button onclick="userTouchUnlock(); startGame('living')" class="bg-emerald-400 hover:bg-emerald-500 text-white p-6 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex flex-col items-center justify-center text-center group">
+                    <span class="text-6xl mb-3 group-hover:scale-110 transition-transform">🐶 🌿</span>
+                    <span class="text-2xl font-bold tracking-wide font-kids">生物篇</span>
+                    <span class="text-xs font-bold bg-emerald-600/30 px-3 py-1 rounded-full mt-2">动物与植物</span>
+                </button>
+
+                <!-- 非生物 (Non-Living Things) -->
+                <button onclick="userTouchUnlock(); startGame('non-living')" class="bg-sky-400 hover:bg-sky-500 text-white p-6 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex flex-col items-center justify-center text-center group">
+                    <span class="text-6xl mb-3 group-hover:scale-110 transition-transform">🚗 ✏️</span>
+                    <span class="text-2xl font-bold tracking-wide font-kids">非生物篇</span>
+                    <span class="text-xs font-bold bg-sky-600/30 px-3 py-1 rounded-full mt-2">交通、文具与用品</span>
+                </button>
+
+                <!-- 动作 (Action Verbs) -->
+                <button onclick="userTouchUnlock(); startGame('action')" class="bg-amber-400 hover:bg-amber-500 text-white p-6 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex flex-col items-center justify-center text-center group">
+                    <span class="text-6xl mb-3 group-hover:scale-110 transition-transform">🏃 🏊</span>
+                    <span class="text-2xl font-bold tracking-wide font-kids">动作与动词</span>
+                    <span class="text-xs font-bold bg-amber-600/30 px-3 py-1 rounded-full mt-2">做事的动作与指令</span>
+                </button>
+            </div>
+
+            <!-- Mixed Game -->
+            <button onclick="userTouchUnlock(); startGame('mixed')" class="w-full bg-gradient-to-r from-purple-500 via-pink-500 to-indigo-500 hover:opacity-95 text-white p-5 rounded-3xl shadow-fun border-4 border-white transition-all bounce-hover pop-click flex items-center justify-center space-x-3">
+                <span class="text-3xl">🎯</span>
+                <span class="text-xl md:text-2xl font-bold font-kids">综合大挑战（全主题随机抽取！）</span>
+            </button>
+        </section>
+
+        <section id="game-screen" class="hidden space-y-4">
+            <!-- Progress & Stats Header -->
+            <div class="bg-white/90 rounded-3xl p-4 shadow-fun border-4 border-white flex items-center justify-between flex-wrap gap-2">
+                <!-- Level / Progress -->
+                <div class="flex items-center space-x-2">
+                    <span id="category-badge" class="bg-purple-100 text-purple-700 font-bold px-3 py-1 rounded-xl text-xs md:text-sm border border-purple-200">生物篇</span>
+                    <span class="text-slate-400 font-bold text-sm">|</span>
+                    <span id="question-progress" class="text-slate-700 font-bold text-sm md:text-base">第 1 / 10 题</span>
+                </div>
+
+                <!-- Stars & Score -->
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-1 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200">
+                        <span class="text-amber-500 text-lg">⭐</span>
+                        <span id="score-text" class="font-bold text-amber-700 text-sm md:text-base">0 分</span>
+                    </div>
+                    <div class="flex items-center space-x-1 bg-pink-50 px-3 py-1 rounded-xl border border-pink-200">
+                        <span class="text-pink-500 text-lg">🔥</span>
+                        <span id="streak-text" class="font-bold text-pink-700 text-sm md:text-base">连对 0 次</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-white/60 h-4 rounded-full overflow-hidden p-0.5 shadow-inner border border-white">
+                <div id="progress-bar-fill" class="bg-gradient-to-r from-emerald-400 to-sky-400 h-full rounded-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+
+            <!-- Main Question Card -->
+            <div class="bg-white rounded-3xl p-6 md:p-8 shadow-fun-lg border-4 border-white text-center relative overflow-hidden">
+                <div class="flex justify-between items-start mb-4">
+                    <!-- Text to Speech Button -->
+                    <button id="read-aloud-btn" onclick="userTouchUnlock(); readQuestionAloud(true)" class="bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold px-3 py-2 rounded-2xl border-2 border-sky-300 text-xs md:text-sm flex items-center space-x-1 transition-all">
+                        <span id="read-aloud-icon">🔊</span>
+                        <span id="read-aloud-text">点击朗读题目</span>
+                    </button>
+
+                    <!-- Hint Button -->
+                    <button id="hint-btn" onclick="useHint()" class="bg-amber-100 hover:bg-amber-200 text-amber-700 font-bold px-3 py-2 rounded-2xl border-2 border-amber-300 text-xs md:text-sm flex items-center space-x-1 transition-all">
+                        <span>💡</span>
+                        <span>查看锦囊</span>
+                    </button>
+                </div>
+
+                <!-- Text Clue -->
+                <p id="clue-text" class="text-xl md:text-2xl font-bold text-slate-800 my-4 leading-relaxed max-w-2xl mx-auto">
+                    题目加载中...
+                </p>
+
+                <!-- Hint Text Display Area -->
+                <div id="hint-box" class="hidden mt-3 bg-amber-50 text-amber-800 p-3 rounded-2xl border border-amber-200 font-bold text-sm md:text-base animate-fade-in">
+                    💡 提示锦囊：<span id="hint-text">...</span>
+                </div>
+            </div>
+
+            <!-- Multiple Choice Options Grid (4 Options - Homogeneous Category) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                <button onclick="userTouchUnlock(); checkAnswer(0)" id="option-0" class="option-btn bg-white hover:bg-sky-50 border-4 border-sky-200 hover:border-sky-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-sky-500 bg-sky-100 px-3 py-1 rounded-xl text-sm">A</span>
+                    <span class="option-text flex-grow ml-3">选项 1</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+
+                <button onclick="userTouchUnlock(); checkAnswer(1)" id="option-1" class="option-btn bg-white hover:bg-emerald-50 border-4 border-emerald-200 hover:border-emerald-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-emerald-500 bg-emerald-100 px-3 py-1 rounded-xl text-sm">B</span>
+                    <span class="option-text flex-grow ml-3">选项 2</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+
+                <button onclick="userTouchUnlock(); checkAnswer(2)" id="option-2" class="option-btn bg-white hover:bg-amber-50 border-4 border-amber-200 hover:border-amber-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-amber-500 bg-amber-100 px-3 py-1 rounded-xl text-sm">C</span>
+                    <span class="option-text flex-grow ml-3">选项 3</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+
+                <button onclick="userTouchUnlock(); checkAnswer(3)" id="option-3" class="option-btn bg-white hover:bg-purple-50 border-4 border-purple-200 hover:border-purple-400 text-slate-800 p-4 md:p-5 rounded-3xl shadow-fun text-lg md:text-xl font-bold transition-all bounce-hover pop-click text-left flex items-center justify-between">
+                    <span class="option-label font-bold text-purple-500 bg-purple-100 px-3 py-1 rounded-xl text-sm">D</span>
+                    <span class="option-text flex-grow ml-3">选项 4</span>
+                    <span class="option-icon text-2xl hidden"></span>
+                </button>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="feedback-banner" class="hidden rounded-2xl p-4 text-center font-bold text-lg md:text-xl transition-all shadow-fun border-4 border-white font-kids">
+                <span id="feedback-text">回答正确！</span>
+            </div>
+        </section>
+
+        <section id="result-screen" class="hidden space-y-6 text-center max-w-xl mx-auto">
+            <div class="bg-white rounded-3xl p-8 shadow-fun-lg border-4 border-white space-y-4">
+                <div class="text-7xl animate-bounce" id="result-emoji">🌟</div>
+                <h2 class="text-3xl md:text-4xl font-bold text-amber-500 font-kids" id="result-title">闯关小达人！</h2>
+                <p class="text-slate-600 font-bold text-lg" id="result-subtitle">太棒了，你的表现非常优秀！</p>
+
+                <!-- Stars Row -->
+                <div class="flex justify-center space-x-2 text-4xl my-3" id="stars-container">
+                    <span>⭐</span><span>⭐</span><span>⭐</span>
+                </div>
+
+                <!-- Final Stats -->
+                <div class="bg-slate-50 p-4 rounded-2xl border-2 border-slate-200 space-y-2 font-bold text-slate-700">
+                    <div class="flex justify-between">
+                        <span>总得分数：</span>
+                        <span id="final-score" class="text-amber-600">0 分</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>答对正确率：</span>
+                        <span id="final-accuracy" class="text-emerald-600">0%</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>最高连对记录：</span>
+                        <span id="final-streak" class="text-pink-600">0 次 🔥</span>
+                    </div>
+                </div>
+
+                <div class="pt-4 space-y-3">
+                    <button onclick="userTouchUnlock(); replayGame()" class="w-full bg-emerald-400 hover:bg-emerald-500 text-white p-4 rounded-2xl shadow-fun border-2 border-white transition-all bounce-hover pop-click font-bold text-xl flex items-center justify-center space-x-2 font-kids">
+                        <span>🔄</span>
+                        <span>再玩一次</span>
+                    </button>
+                    <button onclick="showScreen('category-screen')" class="w-full bg-sky-400 hover:bg-sky-500 text-white p-4 rounded-2xl shadow-fun border-2 border-white transition-all bounce-hover pop-click font-bold text-xl flex items-center justify-center space-x-2 font-kids">
+                        <span>🏠</span>
+                        <span>选择其他主题</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="ai-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-purple-300 space-y-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-2">
+                    <span class="text-3xl">✨</span>
+                    <h3 class="text-2xl font-bold text-purple-700 font-kids">AI 魔法主题出题器</h3>
+                </div>
+                <button onclick="closeAiModal()" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+            </div>
+            
+            <p class="text-slate-600 font-bold text-sm">输入你喜欢的任意主题（或点击热门推荐），AI 会为你生成同类干扰项的精准猜词题目！</p>
+
+            <input type="text" id="ai-topic-input" placeholder="例如：恐龙、宇宙行星、美味食物..." class="w-full p-4 rounded-2xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none font-bold text-slate-800">
+
+            <!-- Quick Suggestions -->
+            <div class="space-y-1">
+                <p class="text-xs text-slate-400 font-bold uppercase">热门推荐主题：</p>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="setAiTopic('🦖 远古恐龙')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🦖 远古恐龙</button>
+                    <button onclick="setAiTopic('🚀 神秘宇宙')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🚀 神秘宇宙</button>
+                    <button onclick="setAiTopic('🍕 美味食物')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🍕 美味食物</button>
+                    <button onclick="setAiTopic('🐬 海洋世界')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 font-bold text-xs px-3 py-1.5 rounded-xl border border-purple-200">🐬 海洋世界</button>
+                </div>
+            </div>
+
+            <!-- Settings -->
+            <div class="pt-2 border-t border-purple-100">
+                <button onclick="toggleApiSettings()" class="text-xs font-bold text-purple-600 hover:text-purple-800 flex items-center space-x-1 focus:outline-none">
+                    <span>⚙️</span>
+                    <span>独立发布 API 设置（可选）</span>
+                    <span id="api-toggle-arrow">▼</span>
+                </button>
+                
+                <div id="api-settings-panel" class="hidden mt-2 p-3 bg-purple-50 rounded-2xl border border-purple-200 space-y-2 text-xs">
+                    <p class="text-slate-600 font-bold">填入免费的 Gemini API Key 开启实时 AI 生成：</p>
+                    <div class="flex space-x-2">
+                        <input type="password" id="user-api-key" placeholder="粘贴你的 Gemini API Key..." class="flex-grow p-2 rounded-xl border border-purple-300 font-mono text-xs focus:outline-none focus:border-purple-500">
+                        <button onclick="saveApiKeyInput()" class="bg-purple-600 hover:bg-purple-700 text-white font-bold px-3 py-1.5 rounded-xl shadow-sm">保存</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ai-status" class="hidden text-center py-2 text-purple-600 font-bold text-sm animate-pulse">
+                🔮 正在魔法变出题目中，请稍等哦...
+            </div>
+
+            <div class="flex space-x-3 pt-2">
+                <button onclick="closeAiModal()" class="w-1/3 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold p-3 rounded-2xl text-sm">取消</button>
+                <button onclick="userTouchUnlock(); generateAiQuestions()" class="w-2/3 bg-gradient-to-r from-purple-500 to-pink-500 hover:opacity-95 text-white font-bold p-3 rounded-2xl shadow-fun-sm text-sm font-kids">开始魔法出题 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="max-w-4xl w-full mx-auto text-center py-3 text-slate-500 text-xs font-bold">
+        适合小学一至三年级学生 • 快乐学习语文新词汇！🌟
+    </footer>
+
+    <script>
+        // --- 54 PRE-BUILT CHINESE QUESTIONS BANK (STRICT SAME-CATEGORY OPTIONS) ---
+        const QUESTION_BANK = {
+            'living': [
+                { clue: "我有四条腿，喜欢汪汪叫，是人类忠实的好朋友。", emoji: "🐶", options: ["狗", "猫", "兔子", "小猪"], answer: 0, hint: "它也会帮忙看家哦！" },
+                { clue: "我爱喝牛奶，走起路来轻轻的，还会喵喵叫。", emoji: "🐱", options: ["松鼠", "猫", "狐狸", "仓鼠"], answer: 1, hint: "我最喜欢抓老鼠了。" },
+                { clue: "我在空中飞来飞去，翅膀上有美丽的颜色和图案。", emoji: "🦋", options: ["蜜蜂", "蜻蜓", "蝴蝶", "瓢虫"], answer: 2, hint: "我小时候是一只毛毛虫。" },
+                { clue: "我长在土壤里，有绿色的叶子，需要阳光和水才能长大。", emoji: "🪴", options: ["植物", "岩石", "泥土", "白云"], answer: 0, hint: "光合作用离不开它。" },
+                { clue: "我在水里自由自在地游泳，用鳃呼吸。", emoji: "🐟", options: ["青蛙", "乌龟", "水母", "鱼"], answer: 3, hint: "我身上有漂亮的鳞片。" },
+                { clue: "我开着黄色的花朵，最喜欢朝向太阳。", emoji: "🌻", options: ["向日葵", "玫瑰花", "荷花", "菊花"], answer: 0, hint: "名字里有太阳的意思哦！" },
+                { clue: "我是绿色的，特别擅长跳跃，还会“呱呱”叫。", emoji: "🐸", options: ["蜥蜴", "青蛙", "蛇", "鳄鱼"], answer: 1, hint: "我小时候是小蝌蚪。" },
+                { clue: "我有长长的鼻子和大大的耳朵，身材非常巨大。", emoji: "🐘", options: ["河马", "犀牛", "大象", "长颈鹿"], answer: 2, hint: "我是陆地上最大的动物。" },
+                { clue: "我在天空飞翔，在树上搭窝，还会唱动听的歌。", emoji: "🐦", options: ["小鸟", "蝴蝶", "蝙蝠", "蜻蜓"], answer: 0, hint: "我会下蛋孵小鸟。" },
+                { clue: "我最喜欢吃香蕉，还喜欢在树枝间跳来跳去。", emoji: "🐒", options: ["松鼠", "猴子", "熊猫", "袋鼠"], answer: 1, hint: "我有一条长长的尾巴。" },
+                { clue: "我在花丛中飞来飞去采花蜜，还会嗡嗡叫。", emoji: "🐝", options: ["苍蝇", "蚊子", "蜜蜂", "蝉"], answer: 2, hint: "我能造出甜甜的蜂蜜。" },
+                { clue: "我被称为百兽之王，脖子上有一圈浓密的鬃毛。", emoji: "🦁", options: ["狮子", "老虎", "豹子", "恶狼"], answer: 0, hint: "我的吼叫声非常威风！" },
+                { clue: "我背着坚硬的壳，走起路来慢慢的。", emoji: "🐢", options: ["螃蟹", "乌龟", "蜗牛", "龙虾"], answer: 1, hint: "我是游泳和长寿高手。" },
+                { clue: "下雨过后，我像一把小伞一样在森林里长出来。", emoji: "🍄", options: ["杂草", "蘑菇", "竹笋", "苔藓"], answer: 1, hint: "常常长在湿润的树干边。" },
+                { clue: "我会“嘎嘎”叫，脚上有蹼，很喜欢在池塘里游泳。", emoji: "🦆", options: ["鸭子", "鹅", "天鹅", "鸳鸯"], answer: 0, hint: "鸭妈妈带着小鸭子游水。" },
+                { clue: "我是刚刚出生不久的小宝宝，需要爸爸妈妈细心照顾。", emoji: "👶", options: ["爷爷", "婴儿", "医生", "老师"], answer: 1, hint: "我还不会说话，只会咕咕笑。" },
+                { clue: "我在白天睡觉，到了晚上睁大眼睛出来活动。", emoji: "🦉", options: ["老鹰", "猫头鹰", "乌鸦", "喜鹊"], answer: 1, hint: "它的头可以转很大一圈！" },
+                { clue: "我是海洋里的霸主，牙齿非常锋利。", emoji: "🦈", options: ["鲨鱼", "鲸鱼", "海豚", "海狮"], answer: 0, hint: "我的背上有尖尖的鱼鳍。" }
+            ],
+            'non-living': [
+                { clue: "我有四个轮子，司机叔叔开着我带你到处去。", emoji: "🚗", options: ["公交车", "自行车", "汽车", "火车"], answer: 2, hint: "需要加汽油或充电才能跑。" },
+                { clue: "你可以用我在作业本上写字和画画。", emoji: "✏️", options: ["铅笔", "毛笔", "蜡笔", "粉笔"], answer: 0, hint: "变钝了可以用削笔刀削尖。" },
+                { clue: "我有数字和指针，但没有手臂，能告诉你时间。", emoji: "⏰", options: ["日历", "钟表", "沙漏", "尺子"], answer: 1, hint: "发出滴答滴答的声音！" },
+                { clue: "出门跑步或玩耍时，你会把我穿在脚上。", emoji: "👟", options: ["鞋子", "袜子", "手套", "帽子"], answer: 0, hint: "保护双脚不受伤。" },
+                { clue: "上课或做作业时，你会坐在我的上面。", emoji: "🪑", options: ["桌子", "椅子", "沙发", "床"], answer: 1, hint: "通常有四条腿和一个靠背。" },
+                { clue: "打开我，你可以看到有趣的故事和漂亮的图画。", emoji: "📖", options: ["书本", "报纸", "地图", "相册"], answer: 0, hint: "里面是一页一页的纸。" },
+                { clue: "下雨的时候，把我撑在头顶上可以帮你挡雨。", emoji: "☂️", options: ["雨衣", "雨伞", "雨鞋", "遮阳帽"], answer: 1, hint: "也可以用来挡太阳光。" },
+                { clue: "我有两个轮子和脚踏板，骑上我可以锻炼身体。", emoji: "🚲", options: ["自行车", "摩托车", "滑板车", "平衡车"], answer: 0, hint: "骑车时记得戴好头盔哦。" },
+                { clue: "做手工折纸时，你可以用我来裁剪纸张。", emoji: "✂️", options: ["剪刀", "美工刀", "削笔刀", "订书机"], answer: 0, hint: "使用时要注意安全不要伤到手。" },
+                { clue: "当你口渴的时候，可以用我装水或牛奶喝。", emoji: "🥛", options: ["水杯", "水壶", "碗", "盘子"], answer: 0, hint: "可以装热水或凉水。" },
+                { clue: "天黑做作业时，把我打开就能照亮你的书桌。", emoji: "💡", options: ["台灯", "手电筒", "蜡烛", "吊灯"], answer: 0, hint: "上面有发光的灯泡。" },
+                { clue: "离开家时，爸爸妈妈会用我把大门锁好。", emoji: "🔑", options: ["钥匙", "锁头", "门把手", "门铃"], answer: 0, hint: "插进锁孔里转一转。" },
+                { clue: "上学时，你会把书本和文具装在我里面背着去学校。", emoji: "🎒", options: ["书包", "手提包", "行李箱", "钱包"], answer: 0, hint: "背在背上的双肩包。" },
+                { clue: "喝汤或吃米饭时，你可以用我把食物送到嘴里。", emoji: "🥄", options: ["勺子", "筷子", "叉子", "餐刀"], answer: 0, hint: "前面是圆圆弯弯的形状。" },
+                { clue: "到了晚上，你会躺在我上面盖好被子睡觉。", emoji: "🛌", options: ["床", "椅子", "地毯", "沙发"], answer: 0, hint: "祝你做个甜甜的好梦！" },
+                { clue: "爸爸妈妈可以用我打电话、发信息和看视频。", emoji: "📱", options: ["手机", "平板电脑", "电视", "收音机"], answer: 0, hint: "是一种常用的电子产品。" },
+                { clue: "在草地上踢我，把它踢进球门就能得分。", emoji: "⚽", options: ["足球", "篮球", "排球", "乒乓球"], answer: 0, hint: "圆圆的运动皮球。" },
+                { clue: "把好看的照片装在我里面，挂在墙上或放在桌上。", emoji: "🖼️", options: ["相框", "镜子", "画板", "海报"], answer: 0, hint: "可以保护和展示照片。" }
+            ],
+            'action': [
+                { clue: "双脚用力踩地，把自己弹起到半空中。", emoji: "🦘", options: ["跳", "蹲", "站", "跪"], answer: 0, hint: "袋鼠最擅长这个动作！" },
+                { clue: "双脚快速交替向前移动，比赛谁最快。", emoji: "🏃", options: ["跑", "走", "爬", "滑"], answer: 0, hint: "运动会上的赛跑运动！" },
+                { clue: "在水里挥动手臂和划脚，让自己向前移动。", emoji: "🏊", options: ["游泳", "潜水", "划船", "冲浪"], answer: 0, hint: "鱼儿天生就会这个。" },
+                { clue: "晚上闭上眼睛躺在床上休息，开始做梦。", emoji: "😴", options: ["睡觉", "打盹", "做梦", "躺着"], answer: 0, hint: "呼呼大睡，恢复体力~" },
+                { clue: "用眼睛看书本上的字，并明白其中的意思。", emoji: "📖", options: ["读书", "写字", "听讲", "朗诵"], answer: 0, hint: "阅读好书增长知识。" },
+                { clue: "拿着铅笔在纸上留下文字或数字。", emoji: "✍️", options: ["写字", "画画", "擦拭", "涂色"], answer: 0, hint: "做作业时必须做的动作。" },
+                { clue: "把香喷喷的食物放进嘴里嚼一嚼咽下去。", emoji: "🍕", options: ["吃饭", "喝水", "品尝", "咀嚼"], answer: 0, hint: "早餐、午餐和晚餐。" },
+                { clue: "当你感到口渴时，把水或果汁咕噜咕噜咽下去。", emoji: "🥤", options: ["喝水", "吃药", "漱口", "咽下"], answer: 0, hint: "补充身体水分。" },
+                { clue: "用动听的声音发出优美的音乐旋律。", emoji: "🎤", options: ["唱歌", "说话", "呐喊", "朗诵"], answer: 0, hint: "啦啦啦，开心歌唱！" },
+                { clue: "随着音乐的节拍快乐地摇摆身体。", emoji: "💃", options: ["跳舞", "做操", "扭动", "鼓掌"], answer: 0, hint: "欢快的舞蹈表演。" },
+                { clue: "小鸟展开翅膀在蓝天中自由地翱翔。", emoji: "🦅", options: ["飞", "滑翔", "盘旋", "降落"], answer: 0, hint: "高高地飞上蓝天。" },
+                { clue: "听到好笑的事，张开嘴巴发出“哈哈”的快乐声音。", emoji: "😃", options: ["笑了", "哭了", "叫了", "叹气"], answer: 0, hint: "开心的时候就会这样！" },
+                { clue: "用手和脚抓住树干，一步一步往高处攀登。", emoji: "🧗", options: ["爬树", "攀岩", "登高", "跳高"], answer: 0, hint: "小猴子非常擅长！" },
+                { clue: "用彩色笔在画纸上涂上好看的颜色和图案。", emoji: "🎨", options: ["画画", "涂色", "剪纸", "捏泥"], answer: 0, hint: "美术课上的创意创作。" },
+                { clue: "拿着牙刷和牙膏挤在上面，认真清洁牙齿。", emoji: "🪥", options: ["刷牙", "漱口", "洗脸", "梳头"], answer: 0, hint: "每天早晚各一次哦！" },
+                { clue: "用清水和香皂揉搓双手，把细菌统统洗掉。", emoji: "🧼", options: ["洗手", "洗脸", "洗澡", "泡脚"], answer: 0, hint: "饭前便后都要洗洗手。" },
+                { clue: "用脚用力把球撞击向前滚动。", emoji: "⚽", options: ["踢球", "投球", "传球", "拍球"], answer: 0, hint: "足球比赛中的核心动作。" },
+                { clue: "散步时在公园里慢慢地迈开双腿向前走。", emoji: "🚶", options: ["散步", "跑步", "竞走", "踏步"], answer: 0, hint: "一步一步地走路。" }
+            ]
+        };
+
+        // --- GAME STATE & AUDIO ENGINE ---
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let streak = 0;
+        let maxStreak = 0;
+        let correctAnswersCount = 0;
+        let soundEnabled = true;
+        let hintUsed = false;
+        let currentCategoryName = "";
+        let audioCtx = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function userTouchUnlock() {
+            // Unlock Web Audio and Speech Synthesis on explicit user touch
+            try {
+                getAudioContext();
+                if ('speechSynthesis' in window && window.speechSynthesis.suspended) {
+                    window.speechSynthesis.resume();
+                }
+            } catch(e){}
+        }
+
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(110, ctx.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+                    osc.start();
+                    osc.stop(ctx.currentTime + 0.3);
+                } else if (type === 'win') {
+                    confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                }
+            } catch (e) {
+                console.log("Audio play error", e);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').innerText = soundEnabled ? '🔊' : '🔇';
+            if (!soundEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function showScreen(screenId) {
+            document.getElementById('category-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function startGame(category, customQuestions = null) {
+            if (customQuestions) {
+                currentQuestions = customQuestions;
+                currentCategoryName = "AI 魔法生成主题";
+            } else if (category === 'mixed') {
+                const all = [...QUESTION_BANK['living'], ...QUESTION_BANK['non-living'], ...QUESTION_BANK['action']];
+                currentQuestions = shuffleArray(all).slice(0, 10);
+                currentCategoryName = "综合大挑战 🎯";
+            } else {
+                currentQuestions = shuffleArray(QUESTION_BANK[category]).slice(0, 10);
+                const labels = { 'living': '生物篇 🐶', 'non-living': '非生物篇 🚗', 'action': '动作与动词 🏃' };
+                currentCategoryName = labels[category];
+            }
+
+            // Shuffle options for each question to keep option index varied
+            currentQuestions = currentQuestions.map(q => {
+                const correctAnswerText = q.options[q.answer];
+                const shuffledOpts = shuffleArray(q.options);
+                const newAnswerIndex = shuffledOpts.indexOf(correctAnswerText);
+                return {
+                    ...q,
+                    options: shuffledOpts,
+                    answer: newAnswerIndex
+                };
+            });
+
+            currentQuestionIndex = 0;
+            score = 0;
+            streak = 0;
+            maxStreak = 0;
+            correctAnswersCount = 0;
+
+            document.getElementById('category-badge').innerText = currentCategoryName;
+            document.getElementById('score-text').innerText = score + ' 分';
+            document.getElementById('streak-text').innerText = '连对 ' + streak + ' 次';
+
+            showScreen('game-screen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hintUsed = false;
+            document.getElementById('hint-box').classList.add('hidden');
+            document.getElementById('feedback-banner').classList.add('hidden');
+
+            const q = currentQuestions[currentQuestionIndex];
+
+            // Progress text and bar
+            document.getElementById('question-progress').innerText = `第 ${currentQuestionIndex + 1} / ${currentQuestions.length} 题`;
+            const progressPercent = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progress-bar-fill').style.width = `${progressPercent}%`;
+
+            // Text Clue
+            document.getElementById('clue-text').innerText = q.clue;
+            document.getElementById('hint-text').innerText = q.hint || "仔细想一想，同类词语里哪个最合适！";
+
+            // Render 4 Options
+            const optionBtns = document.querySelectorAll('.option-btn');
+            optionBtns.forEach((btn, idx) => {
+                btn.disabled = false;
+                btn.className = btn.className.replace(/bg-red-100|bg-emerald-100|border-red-400|border-emerald-500/g, '');
+                btn.classList.add('bg-white');
+
+                const optionTextEl = btn.querySelector('.option-text');
+                const optionIconEl = btn.querySelector('.option-icon');
+
+                optionTextEl.innerText = q.options[idx];
+                optionIconEl.classList.add('hidden');
+            });
+
+            // Automatically attempt speech read aloud
+            readQuestionAloud(false);
+        }
+
+        function setReadAloudStatus(isReading) {
+            const btn = document.getElementById('read-aloud-btn');
+            const icon = document.getElementById('read-aloud-icon');
+            const text = document.getElementById('read-aloud-text');
+
+            if (!btn || !icon || !text) return;
+
+            if (isReading) {
+                btn.classList.add('bg-sky-300', 'animate-pulse', 'ring-4', 'ring-sky-200');
+                icon.innerText = '🗣️';
+                text.innerText = '正在朗读中...';
+            } else {
+                btn.classList.remove('bg-sky-300', 'animate-pulse', 'ring-4', 'ring-sky-200');
+                icon.innerText = '🔊';
+                text.innerText = '点击朗读题目';
+            }
+        }
+
+        function readQuestionAloud(isManualClick = false) {
+            if (!soundEnabled || !currentQuestions[currentQuestionIndex]) return;
+
+            const q = currentQuestions[currentQuestionIndex];
+            const textToRead = `${q.clue}。选项有：A，${q.options[0]}；B，${q.options[1]}；C，${q.options[2]}；D，${q.options[3]}。`;
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // Stop ongoing speech
+
+                if (window.speechSynthesis.suspended) {
+                    window.speechSynthesis.resume();
+                }
+
+                const utterance = new SpeechSynthesisUtterance(textToRead);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.85;
+                utterance.pitch = 1.1;
+
+                utterance.onstart = () => setReadAloudStatus(true);
+                utterance.onend = utterance.onerror = () => setReadAloudStatus(false);
+
+                // Try to speak
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function useHint() {
+            if (hintUsed) return;
+            hintUsed = true;
+            document.getElementById('hint-box').classList.remove('hidden');
+
+            if (soundEnabled) {
+                playSound('correct');
+            }
+        }
+
+        function checkAnswer(selectedIndex) {
+            // Stop active speech upon answering
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+
+            const q = currentQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === q.answer;
+            const optionBtns = document.querySelectorAll('.option-btn');
+            const feedbackBanner = document.getElementById('feedback-banner');
+            const feedbackText = document.getElementById('feedback-text');
+
+            // Disable buttons temporarily
+            optionBtns.forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                playSound('correct');
+                streak++;
+                if (streak > maxStreak) maxStreak = streak;
+                correctAnswersCount++;
+
+                const pointsGained = hintUsed ? 50 : 100 + (streak * 10);
+                score += pointsGained;
+
+                const selectedBtn = optionBtns[selectedIndex];
+                selectedBtn.classList.remove('bg-white');
+                selectedBtn.classList.add('bg-emerald-100', 'border-emerald-500');
+                selectedBtn.querySelector('.option-icon').innerText = '✅';
+                selectedBtn.querySelector('.option-icon').classList.remove('hidden');
+
+                feedbackBanner.className = "rounded-2xl p-4 text-center font-bold text-lg md:text-xl transition-all shadow-fun border-4 border-white bg-emerald-400 text-white animate-bounce font-kids";
+                feedbackText.innerText = `🌟 太棒了！回答正确，增加 ${pointsGained} 分！`;
+                feedbackBanner.classList.remove('hidden');
+
+                confetti({ particleCount: 30, spread: 60, origin: { y: 0.8 } });
+            } else {
+                playSound('wrong');
+                streak = 0;
+
+                const selectedBtn = optionBtns[selectedIndex];
+                selectedBtn.classList.remove('bg-white');
+                selectedBtn.classList.add('bg-red-100', 'border-red-400');
+                selectedBtn.querySelector('.option-icon').innerText = '❌';
+                selectedBtn.querySelector('.option-icon').classList.remove('hidden');
+
+                const correctBtn = optionBtns[q.answer];
+                correctBtn.classList.remove('bg-white');
+                correctBtn.classList.add('bg-emerald-100', 'border-emerald-500');
+                correctBtn.querySelector('.option-icon').innerText = '✅';
+                correctBtn.querySelector('.option-icon').classList.remove('hidden');
+
+                feedbackBanner.className = "rounded-2xl p-4 text-center font-bold text-lg md:text-xl transition-all shadow-fun border-4 border-white bg-amber-400 text-white font-kids";
+                feedbackText.innerText = `再接再厉！正确答案是：“${q.options[q.answer]}”。`;
+                feedbackBanner.classList.remove('hidden');
+            }
+
+            document.getElementById('score-text').innerText = score + ' 分';
+            document.getElementById('streak-text').innerText = '连对 ' + streak + ' 次';
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < currentQuestions.length) {
+                    loadQuestion();
+                } else {
+                    endGame();
+                }
+            }, 2200);
+        }
+
+        function endGame() {
+            playSound('win');
+            showScreen('result-screen');
+
+            const accuracy = Math.round((correctAnswersCount / currentQuestions.length) * 100);
+
+            document.getElementById('final-score').innerText = `${score} 分`;
+            document.getElementById('final-accuracy').innerText = `${accuracy}% (${correctAnswersCount}/${currentQuestions.length})`;
+            document.getElementById('final-streak').innerText = `${maxStreak} 次 🔥`;
+
+            let starsHtml = "";
+            let title = "";
+            let subtitle = "";
+            let emoji = "";
+
+            if (accuracy >= 80) {
+                starsHtml = "⭐ ⭐ ⭐";
+                title = "字词小霸王！🌟";
+                subtitle = "太厉害了！你的词汇量非常丰富，获得3颗星！";
+                emoji = "🏆";
+            } else if (accuracy >= 50) {
+                starsHtml = "⭐ ⭐ ⚪";
+                title = "表现很棒哦！🎉";
+                subtitle = "做得好！继续努力，争取拿到3颗星！";
+                emoji = "🎈";
+            } else {
+                starsHtml = "⭐ ⚪ ⚪";
+                title = "继续加油！💪";
+                subtitle = "多玩几次，你的识字量就会越来越大！";
+                emoji = "📚";
+            }
+
+            document.getElementById('stars-container').innerHTML = starsHtml;
+            document.getElementById('result-title').innerText = title;
+            document.getElementById('result-subtitle').innerText = subtitle;
+            document.getElementById('result-emoji').innerText = emoji;
+        }
+
+        function replayGame() {
+            startGame('mixed');
+        }
+
+        // --- OFFLINE TOPICS (GUARANTEED HOMOGENEOUS OPTIONS) ---
+        const OFFLINE_TOPICS = {
+            'dino': [
+                { clue: "我是体型巨大的远古陆地霸主，牙齿非常锋利，吼声巨大！", emoji: "🦖", options: ["霸王龙", "迅猛龙", "异特龙", "棘龙"], answer: 0, hint: "被称为恐龙之王。" },
+                { clue: "我的脸上有三只尖尖的角，脖子上有一圈大大的盾牌。", emoji: "🦕", options: ["三角龙", "牛角龙", "开角龙", "独角龙"], answer: 0, hint: "“三”代表有三只角哦。" },
+                { clue: "我有超级长超级高的脖子，能吃到树顶上最新鲜的树叶。", emoji: "🦕", options: ["腕龙", "梁龙", "雷龙", "马门溪龙"], answer: 0, hint: "脖子最长的恐龙之一。" },
+                { clue: "我的背上有一排排像骨板一样的尖刺，尾巴上也有骨刺。", emoji: "🦕", options: ["剑龙", "甲龙", "陀螺龙", "钉状龙"], answer: 0, hint: "背上有剑一样的骨板。" },
+                { clue: "我是生活在恐龙时代的空中飞行动物，张开大翅膀在天上飞。", emoji: "🦅", options: ["翼龙", "风神翼龙", "双型齿翼龙", "无齿翼龙"], answer: 0, hint: "有大皮膜翅膀。" }
+            ],
+            'space': [
+                { clue: "我是天空中巨大的发光恒星，白天为地球带来光亮和温暖。", emoji: "☀️", options: ["太阳", "北极星", "织女星", "天狼星"], answer: 0, hint: "晴天高高挂在空中。" },
+                { clue: "我在夜空中发光，形状有时候像圆盘，有时候像弯弯的小船。", emoji: "🌙", options: ["月亮", "水星", "金星", "木星"], answer: 0, hint: "宇航员叔叔登上去过哦。" },
+                { clue: "我们是围绕太阳旋转的大球体，例如地球、火星和木星。", emoji: "🪐", options: ["行星", "恒星", "彗星", "卫星"], answer: 0, hint: "地球也是其中一颗。" },
+                { clue: "伴随着巨大的火焰和烟雾，尾巴喷着火把卫星送进外太空。", emoji: "🚀", options: ["火箭", "飞船", "探测器", "空间站"], answer: 0, hint: "3、2、1，发射！" },
+                { clue: "我穿着白色的宇宙服和特制头盔，在太空中飘浮做实验。", emoji: "👨‍🚀", options: ["宇航员", "飞行员", "天文学家", "科学家"], answer: 0, hint: "探索太空的勇敢科学家。" }
+            ],
+            'food': [
+                { clue: "我是圆形的美味食物，切成三角形，上面有浓郁的芝士和馅料。", emoji: "🍕", options: ["披萨", "汉堡", "三明治", "蛋挞"], answer: 0, hint: "著名的意大利美食。" },
+                { clue: "夏天最爱的冰凉甜品，装在脆皮筒上，吃起来甜甜凉凉的。", emoji: "🍦", options: ["冰淇淋", "雪糕", "刨冰", "果冻"], answer: 0, hint: "在太阳下融化很快。" },
+                { clue: "弯弯的黄黄色水果，剥开皮就能吃，小猴子最喜欢吃。", emoji: "🍌", options: ["香蕉", "芒果", "菠萝", "木瓜"], answer: 0, hint: "含有丰富钾元素的营养水果。" },
+                { clue: "红彤彤脆生生的大水果，树上长出来，甜甜的汁水很多。", emoji: "🍎", options: ["苹果", "雪梨", "桃子", "草莓"], answer: 0, hint: "一天一苹果，医生远离我。" },
+                { clue: "用两片吐司面包夹着火腿、芝士或果酱的美味方便早餐。", emoji: "🥪", options: ["三明治", "汉堡包", "热狗", "华夫饼"], answer: 0, hint: "带去学校当午餐很方便。" }
+            ],
+            'ocean': [
+                { clue: "我是海洋里体型最大的动物，头顶喷水孔会喷出高高的水柱。", emoji: "🐳", options: ["鲸鱼", "鲨鱼", "海豚", "虎鲸"], answer: 0, hint: "地球上最大的动物。" },
+                { clue: "我有八条柔软长长的触手，生活在深海里。", emoji: "🐙", options: ["章鱼", "鱿鱼", "墨鱼", "乌贼"], answer: 0, hint: "名字里有个“八”字哦。" },
+                { clue: "我是海洋里的凶猛猎手，背上有尖尖的鱼鳍，牙齿很锋利。", emoji: "🦈", options: ["鲨鱼", "锤头鲨", "大白鲨", "海豹"], answer: 0, hint: "电影《大白鲨》。" },
+                { clue: "我像一颗有五个角的小星星，躺在海底沙滩上。", emoji: "⭐", options: ["海星", "海胆", "海参", "珊瑚"], answer: 0, hint: "长得像天空中的星星。" },
+                { clue: "我有坚硬的外壳和两只大钳子，在沙滩上横着走路。", emoji: "🦀", options: ["螃蟹", "龙虾", "寄居蟹", "皮皮虾"], answer: 0, hint: "横行霸道的小家伙。" }
+            ]
+        };
+
+        function toggleApiSettings() {
+            const panel = document.getElementById('api-settings-panel');
+            const arrow = document.getElementById('api-toggle-arrow');
+            const isHidden = panel.classList.contains('hidden');
+            if (isHidden) {
+                panel.classList.remove('hidden');
+                arrow.innerText = '▲';
+                document.getElementById('user-api-key').value = localStorage.getItem('gemini_api_key') || '';
+            } else {
+                panel.classList.add('hidden');
+                arrow.innerText = '▼';
+            }
+        }
+
+        function saveApiKeyInput() {
+            const key = document.getElementById('user-api-key').value.trim();
+            if (key) {
+                localStorage.setItem('gemini_api_key', key);
+                alert("Gemini API Key 已成功保存到您的浏览器！");
+            } else {
+                localStorage.removeItem('gemini_api_key');
+                alert("API Key 已从浏览器中清除。");
+            }
+        }
+
+        function getOfflineFallbackQuestions(topicQuery) {
+            const q = topicQuery.toLowerCase();
+            let key = 'space';
+            if (q.includes('恐龙') || q.includes('远古') || q.includes('dino')) key = 'dino';
+            else if (q.includes('食') || q.includes('吃') || q.includes('菜') || q.includes('披萨') || q.includes('food')) key = 'food';
+            else if (q.includes('海') || q.includes('水') || q.includes('鱼') || q.includes('ocean')) key = 'ocean';
+            else if (q.includes('宇宙') || q.includes('太空') || q.includes('星') || q.includes('space')) key = 'space';
+            else {
+                const all = [...QUESTION_BANK['living'], ...QUESTION_BANK['non-living'], ...QUESTION_BANK['action']];
+                return shuffleArray(all).slice(0, 5);
+            }
+            return OFFLINE_TOPICS[key];
+        }
+
+        function openAiModal() {
+            document.getElementById('ai-modal').classList.remove('hidden');
+            const savedKey = localStorage.getItem('gemini_api_key');
+            if (savedKey) {
+                document.getElementById('user-api-key').value = savedKey;
+            }
+        }
+
+        function closeAiModal() {
+            document.getElementById('ai-modal').classList.add('hidden');
+        }
+
+        function setAiTopic(topic) {
+            document.getElementById('ai-topic-input').value = topic;
+        }
+
+        async function generateAiQuestions() {
+            const topic = document.getElementById('ai-topic-input').value.trim();
+            if (!topic) {
+                alert("请输入或选择一个主题！");
+                return;
+            }
+
+            const statusEl = document.getElementById('ai-status');
+            statusEl.classList.remove('hidden');
+
+            const systemPrompt = "你是一位小学语文老师，正在为一至三年级的小朋友（6-9岁）设计趣味猜字词游戏。关键要求：每道题的4个选项必须属于【完全相同的类别】（例如4个都是动物、4个都是交通工具、或4个都是同类动词），绝不能混入不同类别的词汇！";
+            const userQuery = `为主题：“${topic}” 创建5道中文猜字词题目。每道题包含一个适合7岁小孩理解的文字线索（clue）、一个对应的表情符号（emoji）、4个属于【完全同类/同范畴】的中文选项（options）、正确答案索引0-3（answer）、以及一句温馨提示（hint）。`;
+
+            const savedKey = localStorage.getItem('gemini_api_key') || "";
+            const apiKey = savedKey;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "ARRAY",
+                        items: {
+                            type: "OBJECT",
+                            properties: {
+                                "clue": { "type": "STRING" },
+                                "emoji": { "type": "STRING" },
+                                "options": {
+                                    "type": "ARRAY",
+                                    "items": { "type": "STRING" }
+                                },
+                                "answer": { "type": "INTEGER" },
+                                "hint": { "type": "STRING" }
+                            },
+                            "required": ["clue", "emoji", "options", "answer", "hint"]
+                        }
+                    }
+                }
+            };
+
+            try {
+                let response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.ok) {
+                    const result = await response.json();
+                    if (result.candidates && result.candidates[0]?.content?.parts[0]?.text) {
+                        const parsedQuestions = JSON.parse(result.candidates[0].content.parts[0].text);
+                        if (Array.isArray(parsedQuestions) && parsedQuestions.length > 0) {
+                            statusEl.classList.add('hidden');
+                            closeAiModal();
+                            startGame('ai', parsedQuestions);
+                            return;
+                        }
+                    }
+                }
+            } catch (err) {
+                console.log("Gemini API call skipped, using smart offline same-category fallback pack.");
+            }
+
+            statusEl.classList.add('hidden');
+            const fallbackQuestions = getOfflineFallbackQuestions(topic);
+            closeAiModal();
+            startGame('ai', fallbackQuestions);
+        }
+    </script>
+</body>
+</html>
